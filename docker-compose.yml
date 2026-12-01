@@ -1,0 +1,16 @@
+services:
+  db:
+    image: docker.io/library/postgres:15.20-alpine3.24
+    container_name: sql-basic-db
+    environment:
+      POSTGRES_USER: student
+      POSTGRES_PASSWORD: student
+      POSTGRES_DB: school
+    ports:
+      - "5432:5432"
+    volumes:
+      - ./init:/docker-entrypoint-initdb.d:ro,Z
+      - pgdata:/var/lib/postgresql/data
+
+volumes:
+  pgdata:

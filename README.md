@@ -1,0 +1,155 @@
+# SQL Basics
+
+A simple PostgreSQL playground for learning basic SQL.
+
+## 1. Start the database
+
+```bash
+podman-compose up -d
+```
+
+This starts PostgreSQL 15 with a ready-made database called `school`
+containing two tables: `courses` and `students` (see `init/01-init.sql`).
+
+| Setting  | Value       |
+|----------|-------------|
+| Host     | `localhost` |
+| Port     | `5432`      |
+| Database | `school`    |
+| User     | `student`   |
+| Password | `student`   |
+
+## 2. Connect
+
+```bash
+podman-compose exec db psql -U student -d school
+```
+
+Useful `psql` commands:
+
+| Command      | What it does          |
+|--------------|-----------------------|
+| `\dt`        | List tables           |
+| `\d students`| Describe a table      |
+| `\q`         | Quit                  |
+
+## 3. Reading data (SELECT)
+
+```sql
+-- All columns, all rows
+SELECT * FROM students;
+
+-- Only some columns
+SELECT first_name, city FROM students;
+
+-- Filter rows
+SELECT * FROM students WHERE city = 'London';
+SELECT * FROM students WHERE age > 20;
+SELECT * FROM students WHERE city = 'Paris' AND age >= 22;
+
+-- Sort
+SELECT * FROM students ORDER BY age DESC;
+
+-- Limit results
+SELECT * FROM students LIMIT 3;
+
+-- Pattern matching
+SELECT * FROM students WHERE first_name LIKE 'A%';
+
+-- Missing values
+SELECT * FROM students WHERE course_id IS NULL;
+```
+
+## 4. Aggregates (COUNT, AVG, GROUP BY)
+
+```sql
+SELECT COUNT(*) FROM students;
+
+SELECT AVG(age) FROM students;
+
+-- Number of students per city
+SELECT city, COUNT(*) AS total
+FROM students
+GROUP BY city
+ORDER BY total DESC;
+```
+
+## 5. Joining tables (JOIN)
+
+```sql
+-- Students with their course name
+SELECT s.first_name, c.name AS course
+FROM students s
+JOIN courses c ON s.course_id = c.id;
+
+-- Include students without a course
+SELECT s.first_name, c.name AS course
+FROM students s
+LEFT JOIN courses c ON s.course_id = c.id;
+```
+
+## 6. Changing data (INSERT, UPDATE, DELETE)
+
+```sql
+-- Add a row
+INSERT INTO students (first_name, last_name, age, city, course_id)
+VALUES ('George', 'Hill', 24, 'Berlin', 3);
+
+-- Change a row
+UPDATE students SET city = 'Rome' WHERE first_name = 'George';
+
+-- Remove a row
+DELETE FROM students WHERE first_name = 'George';
+```
+
+> ⚠️ Always use `WHERE` with `UPDATE` and `DELETE`, otherwise every row is changed!
+
+## 7. Creating a table (CREATE TABLE)
+
+```sql
+CREATE TABLE teachers (
+    id    SERIAL PRIMARY KEY,
+    name  VARCHAR(100) NOT NULL,
+    email VARCHAR(100) UNIQUE
+);
+
+INSERT INTO teachers (name, email) VALUES ('Mr. Smith', 'smith@school.com');
+
+SELECT * FROM teachers;
+```
+
+## 8. Changing a table (ALTER TABLE)
+
+```sql
+-- Add a column
+ALTER TABLE teachers ADD COLUMN phone VARCHAR(20);
+
+-- Rename a column
+ALTER TABLE teachers RENAME COLUMN phone TO mobile;
+
+-- Change a column's type
+ALTER TABLE teachers ALTER COLUMN mobile TYPE VARCHAR(30);
+
+-- Remove a column
+ALTER TABLE teachers DROP COLUMN mobile;
+
+-- Rename the table
+ALTER TABLE teachers RENAME TO staff;
+```
+
+## 9. Deleting a table (DROP TABLE)
+
+```sql
+DROP TABLE staff;
+```
+
+## Reset the database
+
+To start over with the original data:
+
+```bash
+podman-compose down -v
+podman-compose up -d
+```
+
+`-v` deletes the data volume, so `init/01-init.sql` runs again on the next start.
