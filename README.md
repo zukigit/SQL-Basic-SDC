@@ -118,7 +118,45 @@ INSERT INTO teachers (name, email) VALUES ('Mr. Smith', 'smith@school.com');
 SELECT * FROM teachers;
 ```
 
-## 8. Changing a table (ALTER TABLE)
+## 8. Foreign keys (FOREIGN KEY)
+
+A foreign key links a column to a row in another table.
+`students.course_id` points to `courses.id`, so every student's course must exist.
+
+```sql
+-- See the foreign key (look for "Foreign-key constraints")
+\d students
+
+-- Works: course 1 exists
+INSERT INTO students (first_name, last_name, course_id) VALUES ('Ivy', 'Stone', 1);
+
+-- Fails: course 99 does not exist
+INSERT INTO students (first_name, last_name, course_id) VALUES ('Sam', 'Reed', 99);
+
+-- Fails: students are still linked to course 1
+DELETE FROM courses WHERE id = 1;
+
+-- Clean up
+DELETE FROM students WHERE first_name = 'Ivy';
+```
+
+Create a new table with a foreign key:
+
+```sql
+CREATE TABLE exams (
+    id        SERIAL PRIMARY KEY,
+    course_id INT REFERENCES courses(id),
+    exam_date DATE
+);
+
+INSERT INTO exams (course_id, exam_date) VALUES (2, '2026-06-15');
+
+SELECT c.name, e.exam_date
+FROM exams e
+JOIN courses c ON e.course_id = c.id;
+```
+
+## 9. Changing a table (ALTER TABLE)
 
 ```sql
 -- Add a column
@@ -137,7 +175,7 @@ ALTER TABLE teachers DROP COLUMN mobile;
 ALTER TABLE teachers RENAME TO staff;
 ```
 
-## 9. Deleting a table (DROP TABLE)
+## 10. Deleting a table (DROP TABLE)
 
 ```sql
 DROP TABLE staff;
