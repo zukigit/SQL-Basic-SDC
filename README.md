@@ -19,6 +19,31 @@ containing two tables: `courses` and `students` (see `init/01-init.sql`).
 | User     | `student`   |
 | Password | `student`   |
 
+### Tables (ER diagram)
+
+```mermaid
+erDiagram
+    courses |o--o{ students : "has"
+
+    courses {
+        SERIAL       id PK
+        VARCHAR(100) name "NOT NULL"
+        VARCHAR(100) teacher
+    }
+
+    students {
+        SERIAL      id PK
+        VARCHAR(50) first_name "NOT NULL"
+        VARCHAR(50) last_name "NOT NULL"
+        INT         age
+        VARCHAR(50) city
+        INT         course_id FK "→ courses.id, nullable"
+    }
+```
+
+- One course has **zero or many** students.
+- Each student belongs to **zero or one** course (`course_id` can be `NULL`, e.g. Fatima).
+
 ## 2. Connect
 
 ```bash
